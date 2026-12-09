@@ -11,6 +11,11 @@ const cookieOptions = {
     maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
+const signToken = (user) =>
+    jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
+        expiresIn: '7d',
+    });
+
 export const register = async (req, res) => {
     try {
         const { name, email, password } = req.body;
@@ -32,6 +37,8 @@ export const register = async (req, res) => {
             email,
             password: hashedPassword,
         });
+
+        res.cookie('token', signToken(user), cookieOptions);
 
         res.status(201).json({
             id: user._id,
@@ -58,13 +65,7 @@ export const login = async (req, res) => {
             return res.status(401).json({ message: 'Invalid credentials' });
         }
 
-        const token = jwt.sign(
-            { id: user._id, role: user.role },
-            process.env.JWT_SECRET,
-            { expiresIn: '7d' }
-        );
-
-        res.cookie('token', token, cookieOptions);
+        res.cookie('token', signToken(user), cookieOptions);
 
         res.status(200).json({
             id: user._id,
@@ -75,6 +76,13 @@ export const login = async (req, res) => {
     } catch (err) {
         res.status(500).json({ message: 'Server error', error: err.message });
     }
+};
+
+export const logout = (req, res) => {
+    // maxAge must be left out, or the browser won't clear the cookie
+    const { maxAge, ...clearOptions } = cookieOptions;
+    res.clearCookie('token', clearOptions);
+    res.status(200).json({ message: 'Logged out' });
 };
 
 export const getMe = async (req, res) => {
