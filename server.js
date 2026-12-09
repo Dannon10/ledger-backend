@@ -19,7 +19,10 @@ app.set('trust proxy', 1);
 // CLIENT_URL can be one URL or several separated by commas
 const allowedOrigins = [
     'http://localhost:3000',
-    ...(process.env.CLIENT_URL || '').split(',').map((o) => o.trim()).filter(Boolean),
+    ...(process.env.CLIENT_URL || '')
+        .split(',')
+        .map((o) => o.trim().replace(/\/$/, ''))
+        .filter(Boolean),
 ];
 
 app.use(cors({
@@ -28,6 +31,7 @@ app.use(cors({
         if (!origin || allowedOrigins.includes(origin)) {
             return callback(null, true);
         }
+        console.warn(`CORS blocked origin: ${origin}`);
         return callback(null, false);
     },
     credentials: true,

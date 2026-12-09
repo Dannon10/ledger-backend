@@ -21,7 +21,6 @@ const invoiceSchema = new mongoose.Schema({
     invoiceNumber: {
         type: String,
         required: true,
-        unique: true,
     },
     project: {
         type: mongoose.Schema.Types.ObjectId,
@@ -63,6 +62,9 @@ const invoiceSchema = new mongoose.Schema({
         required: true,
     },
 }, { timestamps: true });
+
+// invoice numbers are unique per user, not globally
+invoiceSchema.index({ createdBy: 1, invoiceNumber: 1 }, { unique: true });
 
 const Invoice = mongoose.model('Invoice', invoiceSchema);
 
